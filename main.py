@@ -6,6 +6,7 @@ Deterministic: the same text on every run.
 """
 
 import os
+import re
 
 ENTRY_TEXT = (
     "One star. The listing promised breathable air and complimentary gravity, "
@@ -20,7 +21,8 @@ def main() -> None:
     os.makedirs(out_dir, exist_ok=True)
     text = ENTRY_TEXT.strip()
     assert 1 <= len(text) <= 250, f"entry must be 1-250 chars, got {len(text)}"
-    assert text.count(".") <= 2, "entry must be at most two sentences"
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", text) if s]
+    assert len(sentences) <= 2, f"entry must be at most two sentences, got {len(sentences)}"
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text + "\n")
